@@ -1,0 +1,210 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id          String     @id @default(uuid())
+  name        String
+  email       String?    @unique
+  telegramId  String?    @unique
+  role        String
+  status      String     @default("ACTIVE")
+  managerId   String?
+  manager     User?      @relation("ManagerUsers", fields: [managerId], references: [id])
+  members     User[]     @relation("ManagerUsers")
+  agentProfile Agent?
+  clientProfile Client?
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+}
+
+model Agent {
+  id              String      @id @default(uuid())
+  userId          String      @unique
+  user            User        @relation(fields: [userId], references: [id])
+  code            String      @unique
+  mode            String      @default("REFERRAL")
+  discountPercent Decimal     @default(0)
+  commissionPercent Decimal   @default(0)
+  status          String      @default("ACTIVE")
+  clients         Client[]
+  referralCodes   ReferralCode[]
+  commissionLedger CommissionTransaction[]
+  withdrawals     WithdrawalRequest[]
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+}
+
+model Client {
+  id          String    @id @default(uuid())
+  userId      String?   @unique
+  user        User?     @relation(fields: [userId], references: [id])
+  name        String
+  telegramId  String?   @unique
+  agentId     String?
+  agent       Agent?    @relation(fields: [agentId], references: [id])
+  licenses    License[]
+  orders      Order[]
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+model Product {
+  id            String      @id @default(uuid())
+  code          String      @unique
+  name          String
+  latestVersion String?
+  isActive      Boolean     @default(true)
+  plans         PricePlan[]
+  licenses      License[]
+  botSetFiles   BotSetFile[]
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+}
+
+model PricePlan {
+  id            String   @id @default(uuid())
+  productId     String
+  product       Product  @relation(fields: [productId], references: [id])
+  code          String
+  name          String
+  durationDays  Int?
+  priceVnd      Int
+  isTrial       Boolean  @default(false)
+  isLifetime    Boolean  @default(false)
+  isActive      Boolean  @default(true)
+  orders        Order[]
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@unique([productId, code])
+}
+
+model License {
+  id          String        @id @default(uuid())
+  accountId   String
+  hwid        String?
+  productCode String
+  product     Product       @relation(fields: [productCode], references: [code])
+  status      String        @default("TRIAL")
+  expiryDate  DateTime
+  clientId    String
+  client      Client        @relation(fields: [clientId], references: [id])
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+  histories   LicenseHistory[]
+  orders      Order[]
+
+  @@unique([accountId, productCode])
+  @@index([hwid])
+}
+
+model LicenseHistory {
+  id          String   @id @default(uuid())
+  licenseId   String
+  license     License  @relation(fields: [licenseId], references: [id])
+  action      String
+  beforeJson  String?
+  afterJson   String?
+  actorUserId String?
+  note        String?
+  createdAt   DateTime @default(now())
+}
+
+model Order {
+  id            String      @id @default(uuid())
+  orderCode     String      @unique
+  clientId      String?
+  client        Client?     @relation(fields: [clientId], references: [id])
+  agentId       String?
+  licenseId     String?
+  license       License?    @relation(fields: [licenseId], references: [id])
+  productCode   String
+  planId        String
+  plan          PricePlan   @relation(fields: [planId], references: [id])
+  accountId     String
+  amountVnd     Int
+  status        String      @default("PENDING")
+  paymentNote   String
+  payosOrderId  String?
+  paymentLink   String?
+  qrCode        String?
+  paidAt        DateTime?
+  expiresAt     DateTime?
+  payments      PaymentTransaction[]
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+}
+
+model PaymentTransaction {
+  id              String        @id @default(uuid())
+  orderId         String?
+  order           Order?        @relation(fields: [orderId], references: [id])
+  provider        String
+  transactionId   String?       @unique
+  amountVnd       Int
+  status          String        @default("PENDING")
+  rawWebhook      String?
+  createdAt       DateTime      @default(now())
+}
+
+model CommissionTransaction {
+  id          String         @id @default(uuid())
+  agentId     String
+  agent       Agent          @relation(fields: [agentId], references: [id])
+  orderId     String?
+  type        String
+  amountVnd   Int
+  note        String?
+  createdAt   DateTime       @default(now())
+}
+
+model WithdrawalRequest {
+  id          String           @id @default(uuid())
+  agentId     String
+  agent       Agent            @relation(fields: [agentId], references: [id])
+  amountVnd   Int
+  bankInfo    String
+  status      String           @default("REQUESTED")
+  approvedBy  String?
+  paidAt      DateTime?
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+}
+
+model ReferralCode {
+  id        String   @id @default(uuid())
+  agentId   String
+  agent     Agent    @relation(fields: [agentId], references: [id])
+  code      String   @unique
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+}
+
+model BotSetFile {
+  id          String   @id @default(uuid())
+  productCode String
+  product     Product  @relation(fields: [productCode], references: [code])
+  minCapital  Decimal
+  maxCapital  Decimal
+  botFileName String
+  setFileName String
+  filePath    String
+  note        String?
+  createdAt   DateTime @default(now())
+}
+
+model AuditLog {
+  id          String   @id @default(uuid())
+  actorUserId String?
+  action      String
+  entityType  String
+  entityId    String?
+  payloadJson String?
+  createdAt   DateTime @default(now())
+}

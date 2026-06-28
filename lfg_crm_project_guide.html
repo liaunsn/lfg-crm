@@ -1,0 +1,587 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>LFG CRM - Tài liệu tính năng, roadmap triển khai và publish</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #061316;
+        --panel: rgba(255, 255, 255, 0.06);
+        --panel-strong: rgba(255, 255, 255, 0.1);
+        --line: rgba(148, 231, 219, 0.18);
+        --text: #efffff;
+        --muted: #98abb2;
+        --teal: #18f7d1;
+        --violet: #a855f7;
+        --gold: #f6c95d;
+        --red: #ff7474;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background:
+          linear-gradient(135deg, rgba(24, 247, 209, 0.1), transparent 32%),
+          linear-gradient(240deg, rgba(168, 85, 247, 0.14), transparent 36%),
+          var(--bg);
+        color: var(--text);
+        font-family:
+          Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial,
+          sans-serif;
+        line-height: 1.65;
+      }
+
+      body::before {
+        background-image:
+          linear-gradient(rgba(148, 231, 219, 0.045) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(148, 231, 219, 0.045) 1px, transparent 1px);
+        background-size: 44px 44px;
+        content: "";
+        inset: 0;
+        mask-image: linear-gradient(to bottom, #000, transparent 80%);
+        pointer-events: none;
+        position: fixed;
+      }
+
+      main {
+        margin: 0 auto;
+        max-width: 1120px;
+        padding: 48px 24px 72px;
+        position: relative;
+      }
+
+      header {
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        background: rgba(5, 17, 22, 0.76);
+        box-shadow: 0 24px 80px rgba(0, 0, 0, 0.34);
+        padding: 32px;
+      }
+
+      h1,
+      h2,
+      h3 {
+        line-height: 1.15;
+      }
+
+      h1 {
+        font-size: clamp(34px, 5vw, 58px);
+        margin: 0 0 12px;
+      }
+
+      h2 {
+        border-bottom: 1px solid var(--line);
+        font-size: 28px;
+        margin: 44px 0 18px;
+        padding-bottom: 10px;
+      }
+
+      h3 {
+        color: #ffffff;
+        font-size: 20px;
+        margin: 24px 0 8px;
+      }
+
+      p {
+        color: var(--muted);
+        margin: 0 0 14px;
+      }
+
+      strong {
+        color: #ffffff;
+      }
+
+      .eyebrow {
+        color: var(--teal);
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      .grid {
+        display: grid;
+        gap: 16px;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .card {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 18px;
+      }
+
+      .card.accent {
+        background:
+          linear-gradient(rgba(8, 20, 25, 0.88), rgba(8, 20, 25, 0.88)) padding-box,
+          linear-gradient(135deg, rgba(24, 247, 209, 0.48), rgba(168, 85, 247, 0.38))
+            border-box;
+        border: 1px solid transparent;
+      }
+
+      ul,
+      ol {
+        color: var(--muted);
+        padding-left: 22px;
+      }
+
+      li {
+        margin: 8px 0;
+      }
+
+      code,
+      pre {
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(148, 231, 219, 0.16);
+        border-radius: 8px;
+        color: #d9fff8;
+      }
+
+      code {
+        padding: 2px 6px;
+      }
+
+      pre {
+        overflow-x: auto;
+        padding: 14px;
+      }
+
+      pre code {
+        background: transparent;
+        border: 0;
+        padding: 0;
+      }
+
+      .pill-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 18px;
+      }
+
+      .pill {
+        background: rgba(24, 247, 209, 0.1);
+        border: 1px solid rgba(24, 247, 209, 0.25);
+        border-radius: 999px;
+        color: var(--teal);
+        font-size: 13px;
+        font-weight: 800;
+        padding: 6px 10px;
+      }
+
+      .warning {
+        border-left: 4px solid var(--gold);
+        background: rgba(246, 201, 93, 0.09);
+        padding: 14px 16px;
+      }
+
+      .danger {
+        border-left: 4px solid var(--red);
+        background: rgba(255, 116, 116, 0.09);
+        padding: 14px 16px;
+      }
+
+      table {
+        border-collapse: collapse;
+        margin: 16px 0;
+        width: 100%;
+      }
+
+      th,
+      td {
+        border-bottom: 1px solid var(--line);
+        color: var(--muted);
+        padding: 11px;
+        text-align: left;
+        vertical-align: top;
+      }
+
+      th {
+        color: #ffffff;
+      }
+
+      @media (max-width: 820px) {
+        main {
+          padding: 28px 16px 56px;
+        }
+
+        header {
+          padding: 22px;
+        }
+
+        .grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div class="eyebrow">LFG CRM MVP</div>
+        <h1>Hệ thống quản lý License MT5, Agent và Order</h1>
+        <p>
+          Tài liệu này mô tả bộ code hiện tại, các tính năng đã có, roadmap triển khai tiếp theo
+          theo thứ tự ưu tiên, và checklist để publish sản phẩm ra môi trường thật.
+        </p>
+        <div class="pill-row">
+          <span class="pill">Next.js</span>
+          <span class="pill">TypeScript</span>
+          <span class="pill">Prisma</span>
+          <span class="pill">SQLite</span>
+          <span class="pill">MT5 License API</span>
+          <span class="pill">Admin Dashboard</span>
+        </div>
+      </header>
+
+      <section>
+        <h2>1. Tổng quan bộ code hiện tại</h2>
+        <div class="grid">
+          <div class="card accent">
+            <h3>Mục tiêu</h3>
+            <p>
+              Thay thế cách quản lý thủ công bằng Google Sheet/Apps Script bằng một CRM nội bộ có
+              dashboard, database riêng, API license tương thích EA cũ và nền tảng để tích hợp
+              PayOS, Telegram Bot.
+            </p>
+          </div>
+          <div class="card">
+            <h3>Trạng thái</h3>
+            <p>
+              Bộ code hiện đã dùng được cho vận hành nội bộ/test thủ công: đăng nhập admin, quản lý
+              product, plan, agent, client, license, order và kiểm tra license từ MT5.
+            </p>
+          </div>
+        </div>
+
+        <h3>Stack kỹ thuật</h3>
+        <ul>
+          <li><strong>Frontend/backend:</strong> Next.js App Router + TypeScript.</li>
+          <li><strong>Database ORM:</strong> Prisma Client.</li>
+          <li><strong>Database hiện tại:</strong> SQLite, phù hợp MVP và test nội bộ.</li>
+          <li><strong>Auth:</strong> admin login bằng cookie session ký HMAC, dùng cho test nội bộ.</li>
+          <li><strong>UI:</strong> dark glass minimal, sidebar dashboard, tối ưu vận hành.</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>2. Các tính năng đã có</h2>
+
+        <div class="grid">
+          <div class="card">
+            <h3>Admin Login</h3>
+            <ul>
+              <li>Trang <code>/login</code>.</li>
+              <li>Tài khoản test lấy từ <code>.env</code>: <code>ADMIN_EMAIL</code>, <code>ADMIN_PASSWORD</code>.</li>
+              <li>Cookie session có chữ ký bằng <code>AUTH_SECRET</code>.</li>
+            </ul>
+          </div>
+
+          <div class="card">
+            <h3>Dashboard</h3>
+            <ul>
+              <li>Thống kê số lượng product, client, agent, license.</li>
+              <li>Hiển thị license mới cập nhật gần đây.</li>
+              <li>Cảnh báo license sắp hết hạn.</li>
+            </ul>
+          </div>
+
+          <div class="card">
+            <h3>Products & Price Plans</h3>
+            <ul>
+              <li>Quản lý bot: <code>NIGHTFURY</code>, <code>LFG_REBATE</code>, <code>RAINBOW</code>.</li>
+              <li>Quản lý gói: trial, 1 tháng, 3 tháng, 6 tháng, 12 tháng, lifetime.</li>
+              <li>Cho phép sửa giá, số ngày, trạng thái active/inactive.</li>
+            </ul>
+          </div>
+
+          <div class="card">
+            <h3>Agents</h3>
+            <ul>
+              <li>Tạo/sửa agent.</li>
+              <li>Hỗ trợ mode <code>REFERRAL</code>, <code>RESELLER</code>, <code>BOTH</code>.</li>
+              <li>Cấu hình discount và commission percent.</li>
+            </ul>
+          </div>
+
+          <div class="card">
+            <h3>Clients</h3>
+            <ul>
+              <li>Tạo/sửa khách hàng.</li>
+              <li>Liên kết khách hàng với agent hoặc để direct sale/system.</li>
+              <li>Lưu Telegram ID để chuẩn bị tích hợp bot.</li>
+            </ul>
+          </div>
+
+          <div class="card">
+            <h3>Licenses</h3>
+            <ul>
+              <li>Tạo license thủ công.</li>
+              <li>Gia hạn license theo plan.</li>
+              <li>Reset HWID.</li>
+              <li>Đổi trạng thái <code>ACTIVE</code>, <code>TRIAL</code>, <code>EXPIRED</code>, <code>BLOCKED</code>.</li>
+              <li>Mỗi license là duy nhất theo cặp <code>accountId + productCode</code>.</li>
+            </ul>
+          </div>
+
+          <div class="card">
+            <h3>Orders</h3>
+            <ul>
+              <li>Tạo order test.</li>
+              <li>Theo dõi trạng thái order: pending, paid, need review, canceled.</li>
+              <li>Có nền để PayOS webhook cập nhật sau này.</li>
+            </ul>
+          </div>
+
+          <div class="card">
+            <h3>MT5 License API</h3>
+            <ul>
+              <li>Endpoint: <code>/api/license/[productCode]</code>.</li>
+              <li>Endpoint fallback: <code>/api/license?product=NIGHTFURY</code>.</li>
+              <li>Trả plain text tương thích EA cũ.</li>
+            </ul>
+          </div>
+        </div>
+
+        <h3>Response license API</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Response</th>
+              <th>Ý nghĩa</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>AUTH_OK</code></td>
+              <td>License hợp lệ, đúng HWID hoặc tự bind lần đầu.</td>
+            </tr>
+            <tr>
+              <td><code>AUTH_EXPIRED</code></td>
+              <td>License đã hết hạn.</td>
+            </tr>
+            <tr>
+              <td><code>AUTH_BLOCKED</code></td>
+              <td>License bị khóa.</td>
+            </tr>
+            <tr>
+              <td><code>AUTH_DENIED_MACHINE</code></td>
+              <td>HWID/VPS không khớp.</td>
+            </tr>
+            <tr>
+              <td><code>UPDATE_REQUIRED</code></td>
+              <td>Phiên bản bot không khớp latestVersion.</td>
+            </tr>
+            <tr>
+              <td><code>AUTH_DENIED</code></td>
+              <td>Không tìm thấy license hoặc request không hợp lệ.</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section>
+        <h2>3. Cách chạy local</h2>
+        <pre><code>npm.cmd install
+copy .env.example .env
+npm.cmd run db:init
+npm.cmd run seed
+npm.cmd run dev</code></pre>
+        <p>Sau đó mở <code>http://localhost:3000</code>.</p>
+        <div class="warning">
+          Nếu gặp lỗi Next.js <code>readlink .next/server/app</code> trên Windows/OneDrive, xóa cache:
+          <pre><code>Remove-Item -Recurse -Force .next
+npm.cmd run dev</code></pre>
+        </div>
+      </section>
+
+      <section>
+        <h2>4. Roadmap ưu tiên triển khai tiếp theo</h2>
+
+        <h3>Ưu tiên 1: Migration dữ liệu Google Sheet</h3>
+        <p>
+          Mục tiêu là chuyển dữ liệu hiện tại từ Google Sheet sang SQLite mà không mất license cũ,
+          đồng thời tách các dòng đang gộp nhiều MT5 ID bằng dấu phẩy thành từng license riêng.
+        </p>
+
+        <h4>Bước thực hiện</h4>
+        <ol>
+          <li>
+            Export Google Sheet cũ thành CSV với các cột:
+            <code>ID</code>, <code>HWID</code>, <code>Status</code>, <code>Expiry</code>,
+            <code>Register Date</code>, <code>Register Name</code>.
+          </li>
+          <li>Lưu file CSV vào thư mục dự án, ví dụ <code>old-nightfury.csv</code>.</li>
+          <li>Chạy script migration theo product:</li>
+        </ol>
+        <pre><code>npm.cmd run migrate:sheet -- ./old-nightfury.csv NIGHTFURY
+npm.cmd run migrate:sheet -- ./old-rebate.csv LFG_REBATE
+npm.cmd run migrate:sheet -- ./old-rainbow.csv RAINBOW</code></pre>
+        <ol start="4">
+          <li>Kiểm tra dashboard <code>/licenses</code> để đối chiếu số lượng license.</li>
+          <li>Test một vài MT5 account bằng endpoint license API.</li>
+          <li>Chỉ sau khi đối soát đúng mới chuyển EA/server thật sang CRM mới.</li>
+        </ol>
+
+        <h4>Checklist kiểm thử migration</h4>
+        <ul>
+          <li>Tài khoản có nhiều MT5 ID trong một ô đã được tách thành nhiều license.</li>
+          <li>HWID cũ được giữ lại.</li>
+          <li>Ngày hết hạn cũ được giữ lại.</li>
+          <li>Status cũ được map đúng: VIP/ACTIVE, TRIAL, EXPIRED, BLOCK/BLOCKED.</li>
+          <li>License hết hạn vẫn được lưu lịch sử, không bị bỏ qua.</li>
+        </ul>
+
+        <div class="warning">
+          Nên backup file SQLite <code>prisma/dev.db</code> trước mỗi lần migrate thật. Nếu migrate
+          nhầm, có thể restore nhanh.
+        </div>
+
+        <h3>Ưu tiên 2: Tích hợp PayOS thật</h3>
+        <p>
+          Mục tiêu là tạo payment link/QR thật từ PayOS, nhận webhook, xác thực chữ ký, tự động
+          đánh dấu order paid và gia hạn license.
+        </p>
+
+        <h4>Bước thực hiện</h4>
+        <ol>
+          <li>Tạo tài khoản PayOS và lấy <code>clientId</code>, <code>apiKey</code>, <code>checksumKey</code>.</li>
+          <li>Cập nhật file <code>.env</code>:</li>
+        </ol>
+        <pre><code>PAYOS_CLIENT_ID="..."
+PAYOS_API_KEY="..."
+PAYOS_CHECKSUM_KEY="..."</code></pre>
+        <ol start="3">
+          <li>Viết hàm tạo payment link trong <code>src/lib/payos.ts</code>.</li>
+          <li>Khi admin/khách tạo order, gọi PayOS để lấy payment URL và QR.</li>
+          <li>Lưu <code>payosOrderId</code>, <code>paymentLink</code>, <code>qrCode</code> vào bảng Order.</li>
+          <li>Cấu hình webhook URL trên PayOS: <code>https://domain-cua-anh.com/api/payment/payos-webhook</code>.</li>
+          <li>Webhook phải xác thực signature trước khi cập nhật order.</li>
+          <li>Nếu amount đúng: gọi logic paid để gia hạn license.</li>
+          <li>Nếu amount sai hoặc không tìm thấy order: chuyển <code>NEED_REVIEW</code>.</li>
+        </ol>
+
+        <h4>Checklist kiểm thử PayOS</h4>
+        <ul>
+          <li>Tạo order 1 tháng cho một MT5 test.</li>
+          <li>PayOS trả payment link/QR.</li>
+          <li>Thanh toán đúng số tiền: order thành <code>PAID</code>, license được tạo/gia hạn.</li>
+          <li>Thanh toán sai số tiền: order thành <code>NEED_REVIEW</code>.</li>
+          <li>Webhook gửi lại nhiều lần không làm gia hạn lặp vô hạn.</li>
+        </ul>
+
+        <div class="danger">
+          Trước khi public PayOS, bắt buộc kiểm tra idempotency webhook. Một giao dịch không được
+          cộng hạn nhiều lần nếu PayOS retry webhook.
+        </div>
+
+        <h3>Ưu tiên 3: Telegram Bot MVP</h3>
+        <p>
+          Mục tiêu là cho khách và agent thao tác nhanh trên Telegram: kiểm tra license, tạo/gia hạn
+          license, nhận link/QR thanh toán.
+        </p>
+
+        <h4>Luồng MVP đề xuất</h4>
+        <ul>
+          <li><strong>Khách hàng:</strong> kiểm tra license, xem hạn dùng, bấm gia hạn.</li>
+          <li><strong>Agent:</strong> tạo khách, tạo/gia hạn license hộ khách, xem khách của mình.</li>
+          <li><strong>Admin:</strong> nhận thông báo giao dịch lỗi/need review.</li>
+        </ul>
+
+        <h4>Bước thực hiện</h4>
+        <ol>
+          <li>Tạo bot bằng BotFather và lấy <code>TELEGRAM_BOT_TOKEN</code>.</li>
+          <li>Cập nhật <code>.env</code>.</li>
+          <li>Thêm service bot riêng, ví dụ <code>src/bot</code> hoặc worker Node độc lập.</li>
+          <li>Map Telegram ID vào bảng Client/Agent.</li>
+          <li>Tạo command <code>/start</code>, <code>/check_license</code>, <code>/renew</code>.</li>
+          <li>Với agent, kiểm tra Telegram ID có trong Agent trước khi cho tạo license.</li>
+          <li>Khi tạo order từ Telegram, gọi PayOS và gửi payment link/QR về chat.</li>
+          <li>Webhook PayOS sau khi paid sẽ gửi thông báo lại Telegram.</li>
+        </ol>
+
+        <h4>Checklist kiểm thử Telegram</h4>
+        <ul>
+          <li>Khách không có license nhận thông báo rõ ràng.</li>
+          <li>Khách có nhiều bot thấy đúng từng product và expiry riêng.</li>
+          <li>Agent chỉ thấy khách thuộc quyền của mình.</li>
+          <li>Agent không reset HWID được nếu chính sách vẫn là chỉ Super Admin được reset.</li>
+          <li>Thông báo gia hạn gửi đúng người.</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>5. Cách publish sản phẩm ra thành công</h2>
+
+        <h3>Giai đoạn 1: Chuẩn bị production</h3>
+        <ol>
+          <li>Đổi <code>ADMIN_PASSWORD</code> và <code>AUTH_SECRET</code> thật mạnh.</li>
+          <li>Chuyển database từ SQLite sang PostgreSQL nếu số lượng user/giao dịch tăng mạnh.</li>
+          <li>Backup database tự động hằng ngày.</li>
+          <li>Thiết lập domain riêng, ví dụ <code>crm.lfg.vn</code>.</li>
+          <li>Bật HTTPS bắt buộc.</li>
+          <li>Không commit file <code>.env</code> lên GitHub.</li>
+        </ol>
+
+        <h3>Giai đoạn 2: Deploy app</h3>
+        <p>Các lựa chọn phù hợp:</p>
+        <ul>
+          <li><strong>VPS Windows/Linux:</strong> dễ kiểm soát, phù hợp nếu anh đang có server local folder chứa bot/set.</li>
+          <li><strong>Vercel:</strong> nhanh cho Next.js, nhưng cần chú ý SQLite không phù hợp serverless production.</li>
+          <li><strong>Docker + VPS:</strong> ổn định nhất khi hệ thống lớn dần.</li>
+        </ul>
+
+        <h4>Deploy VPS cơ bản</h4>
+        <pre><code>git clone https://github.com/USERNAME/REPO.git
+cd REPO
+npm install
+copy .env.example .env
+npm run db:init
+npm run seed
+npm run build
+npm run start</code></pre>
+        <p>
+          Sau đó dùng reverse proxy như Nginx/Caddy/IIS để trỏ domain về port Next.js.
+        </p>
+
+        <h3>Giai đoạn 3: Chuyển EA sang server mới</h3>
+        <ol>
+          <li>Deploy CRM lên domain thật.</li>
+          <li>Test endpoint license với vài account thật nhưng ít rủi ro.</li>
+          <li>Đổi <code>LICENSE_SERVER_URL</code> trong EA hoặc cấu hình server cũ redirect sang endpoint mới.</li>
+          <li>Giữ Google Apps Script cũ ở chế độ backup trong 1-2 tuần.</li>
+          <li>Theo dõi log license check và phản hồi khách hàng.</li>
+        </ol>
+
+        <h3>Giai đoạn 4: Vận hành sau publish</h3>
+        <ul>
+          <li>Kiểm tra order/payment mỗi ngày trong tuần đầu.</li>
+          <li>Backup database hằng ngày.</li>
+          <li>Ghi nhận các case cần review: sai tiền, trùng order, sai HWID, khách đổi VPS.</li>
+          <li>Tạo quy trình reset HWID rõ ràng: chỉ Super Admin được reset.</li>
+          <li>Theo dõi tỉ lệ gia hạn và các license sắp hết hạn.</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>6. Checklist trước khi public chính thức</h2>
+        <ul>
+          <li>Đã migrate đầy đủ dữ liệu Google Sheet.</li>
+          <li>Đã đối soát số lượng license theo từng product.</li>
+          <li>Đã test license API với EA thật.</li>
+          <li>Đã đổi password admin và auth secret.</li>
+          <li>Đã cấu hình PayOS webhook HTTPS.</li>
+          <li>Đã test thanh toán thành công, sai tiền, webhook retry.</li>
+          <li>Đã có backup database.</li>
+          <li>Đã có kế hoạch rollback về hệ thống cũ nếu lỗi lớn.</li>
+        </ul>
+      </section>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,14 @@
+node_modules
+.next
+dist
+coverage
+.next-dev.*.log
+*.log
+tsconfig.tsbuildinfo
+.env
+.env.local
+*.db
+*.db-journal
+prisma/dev.db
+uploads/*
+!uploads/.gitkeep
